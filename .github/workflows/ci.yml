@@ -55,8 +55,7 @@ jobs:
         run: |
           sudo apt-get update
           sudo apt-get install --no-install-recommends -y \
-            binutils clang-18 cmake cpio gzip lld-18 llvm-18 ninja-build \
-            python3 qemu-system-x86 xorriso zstd
+            binutils clang-18 cmake gzip lld-18 llvm-18 ninja-build python3 zstd
 
       - name: Configure
         run: |
@@ -70,9 +69,7 @@ jobs:
             -DCMAKE_EXE_LINKER_FLAGS=-fuse-ld=lld
 
       - name: Build the cross libc
-        run: |
-          cmake --build build --parallel 4
-          ctest --test-dir build -R '^astia_libc_cross$' --output-on-failure
+        run: ctest --test-dir build -R '^astia_libc_cross$' --output-on-failure
 
       - name: Build the library
         run: ASTIA_SYSROOT=build/cross-libc/sysroot CLANG=clang-18 sh component/build.sh
