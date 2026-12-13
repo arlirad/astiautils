@@ -164,3 +164,29 @@ int cu_help_options(const char* name, const char* synopsis, const char* details,
 
     return cu_print_options(options, count) < 0 ? 1 : 0;
 }
+
+int cu_missing_operand(const char* name) {
+    cu_puts_fd(CU_STDERR, name);
+    cu_puts_fd(CU_STDERR, ": missing operand\n");
+    cu_try_help(name);
+
+    return 1;
+}
+
+int cu_missing_file_operand(const char* name) {
+    cu_puts_fd(CU_STDERR, name);
+    cu_puts_fd(CU_STDERR, ": missing file operand\n");
+    cu_try_help(name);
+
+    return 1;
+}
+
+int cu_missing_destination(const char* name, const char* operand) {
+    cu_puts_fd(CU_STDERR, name);
+    cu_puts_fd(CU_STDERR, ": missing destination file operand after '");
+    cu_puts_fd(CU_STDERR, operand);
+    cu_puts_fd(CU_STDERR, "'\n");
+    cu_try_help(name);
+
+    return 1;
+}

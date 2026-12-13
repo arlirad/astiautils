@@ -2,6 +2,7 @@
 #include <astia/utils/help.h>
 #include <astia/utils/io.h>
 #include <astia/utils/line.h>
+#include <astia/utils/mode.h>
 #include <astia/utils/stack.h>
 
 #include <fcntl.h>
@@ -98,6 +99,25 @@ static void help_checks(void) {
     expect(cu_usage("demo", "") == 1, "usage status");
     expect(cu_is_help("-h") && cu_is_help("--help"), "help predicate");
     expect(cu_is_version("--version") && !cu_is_version("-V"), "version predicate");
+}
+
+static int write_missing_operand(void) {
+    return cu_missing_operand("demo");
+}
+
+static void mode_checks(void) {
+    mode_t mode = 0;
+    char   buffer[128];
+
+    expect(cu_parse_mode("644", 0, 0, &mode) == 0 && mode == 0644, "mode octal");
+    expect(cu_parse_mode("u=rwx,g=rx,o=", 0777, 1, &mode) == 0 && mode == 0750,
+           "mode symbolic");
+    expect(cu_parse_mode("z", 0, 0, &mode) != 0, "mode invalid");
+
+    capture_fd(2, write_missing_operand, buffer, sizeof buffer);
+    expect_text(buffer,
+                "demo: missing operand\nTry 'demo --help' for more information.\n",
+                "missing operand message");
 }
 
 static void args_checks(void) {
@@ -205,6 +225,7 @@ static void io_checks(void) {
 
 int main(void) {
     help_checks();
+    mode_checks();
     args_checks();
     permutation_checks();
     line_checks();
