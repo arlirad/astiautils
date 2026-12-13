@@ -32,6 +32,12 @@ ASTIA_UTILS_API int cu_help_options(const char* name, const char* synopsis,
 /* "Try 'NAME --help' for more information." on standard error. */
 ASTIA_UTILS_API void cu_try_help(const char* name);
 
+/* The standard missing-operand diagnostics: the message, then the help
+ * hint.  Each returns 1, so a tool can `return cu_missing_operand (name)`. */
+ASTIA_UTILS_API int cu_missing_operand(const char* name);
+ASTIA_UTILS_API int cu_missing_file_operand(const char* name);
+ASTIA_UTILS_API int cu_missing_destination(const char* name, const char* operand);
+
 /* "NAME (PACKAGE) VERSION", e.g. cu_version ("ls", "Astia coreutils", "0.1"). */
 ASTIA_UTILS_API int cu_version(const char* name, const char* package,
                               const char* version);
