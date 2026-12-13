@@ -13,4 +13,10 @@ $clang -std=c11 -Wall -Wextra -Werror -Wno-unused-function -D_DEFAULT_SOURCE \
     -I "$root/include" "$root"/src/*.c "$root/tests/utils_test.c" \
     -o "$out/utils_test"
 
+$clang -std=c11 -Wall -Wextra -Werror -Wno-unused-function -D_DEFAULT_SOURCE \
+    -I "$root/include" "$root"/src/*.c "$root/tests/yaml_test.c" \
+    -o "$out/yaml_test"
+
+"$out/yaml_test"
+
 "$out/utils_test"
