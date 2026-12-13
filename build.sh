@@ -42,7 +42,7 @@ for source in "$root"/src/*.c; do
     name=$(basename "$source" .c)
 
     # shellcheck disable=SC2086
-    $clang --target=$target -ffreestanding -fno-builtin -fPIC \
+    $clang --target=$target -ffreestanding -fno-builtin -fPIC -ftls-model=initial-exec \
         -fno-stack-protector -fno-asynchronous-unwind-tables $arch_flags \
         -fvisibility=hidden \
         -nostdinc -isystem "$resource_dir/include" \
