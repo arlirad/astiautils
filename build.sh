@@ -22,6 +22,10 @@ case "$arch" in
         target=${ASTIA_TARGET:-aarch64-unknown-elf}
         arch_flags="-mno-outline-atomics -mstrict-align"
         ;;
+    ppc64)
+        target=${ASTIA_TARGET:-powerpc64-unknown-linux-gnu}
+        arch_flags="-mcpu=power8 -mabi=elfv2 -mbig-endian -fuse-ld=lld -no-pie"
+        ;;
     *)
         echo "astiautils: unknown ASTIA_ARCH '$arch'" >&2
         exit 1
