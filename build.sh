@@ -28,7 +28,7 @@ case "$arch" in
         ;;
     mips64)
         target=${ASTIA_TARGET:-mips64-linux-gnuabi64}
-        arch_flags="-march=mips64r2 -mabi=64 -mbig-endian -msoft-float -fuse-ld=lld -no-pie"
+        arch_flags=${ASTIA_ARCH_CFLAGS:--march=mips64r2 -mabi=64 -mbig-endian -msoft-float -fuse-ld=lld}
         ;;
     *)
         echo "astiautils: unknown ASTIA_ARCH '$arch'" >&2
@@ -60,7 +60,7 @@ for source in "$root"/src/*.c; do
 done
 
 # shellcheck disable=SC2086
-$clang --target=$target -fPIC $arch_flags -nostdlib -Wl,-shared -Wl,-Bdynamic \
+$clang --target=$target -fPIC $arch_flags -no-pie -nostdlib -Wl,-shared -Wl,-Bdynamic \
     -Wl,-soname,libastiautils.so.1 \
     -Wl,-rpath-link,"$sysroot/lib" \
     -o "$out/lib/libastiautils.so.1.0.0" "$out"/obj/*.o "$sysroot/lib/libc.so"
@@ -69,3 +69,20 @@ ln -sfn libastiautils.so.1.0.0 "$out/lib/libastiautils.so.1"
 ln -sfn libastiautils.so.1 "$out/lib/libastiautils.so"
 
 printf 'built Astia astiautils: %s\n' "$out/lib/libastiautils.so.1.0.0"
+
+# Pin the mips64 target shape so a wrong target or flag set cannot pass
+# silently: ELF64, big-endian, MIPS, a shared object, and no text relocations.
+if [ "$arch" = mips64 ] && command -v readelf >/dev/null 2>&1; then
+    object=$out/lib/libastiautils.so.1.0.0
+    header=$(readelf -h "$object")
+
+    case $header in *"ELF64"*) ;; *) echo "astiautils: $object is not ELF64" >&2; exit 1 ;; esac
+    case $header in *"big endian"*) ;; *) echo "astiautils: $object is not big-endian" >&2; exit 1 ;; esac
+    case $header in *"MIPS"*) ;; *) echo "astiautils: $object is not MIPS" >&2; exit 1 ;; esac
+    case $header in *"DYN"*) ;; *) echo "astiautils: $object is not a shared object" >&2; exit 1 ;; esac
+
+    if readelf -d "$object" | grep -q TEXTREL; then
+        echo "astiautils: $object has text relocations" >&2
+        exit 1
+    fi
+fi
