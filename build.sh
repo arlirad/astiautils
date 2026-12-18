@@ -85,4 +85,15 @@ if [ "$arch" = mips64 ] && command -v readelf >/dev/null 2>&1; then
         echo "astiautils: $object has text relocations" >&2
         exit 1
     fi
+
+    # The FP ABI follows the effective flags, not a fixed expectation.
+    case $arch_flags in
+        *-msoft-float*) expected_abi="Soft float" ;;
+        *) expected_abi="Hard float" ;;
+    esac
+
+    if ! readelf -A "$object" | grep -q "FP ABI: $expected_abi"; then
+        echo "astiautils: $object FP ABI does not match '$expected_abi'" >&2
+        exit 1
+    fi
 fi
