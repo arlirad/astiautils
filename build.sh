@@ -26,6 +26,10 @@ case "$arch" in
         target=${ASTIA_TARGET:-powerpc64-unknown-linux-gnu}
         arch_flags="-mcpu=power8 -mabi=elfv2 -mbig-endian -fuse-ld=lld -no-pie"
         ;;
+    mips64)
+        target=${ASTIA_TARGET:-mips64-linux-gnuabi64}
+        arch_flags="-march=mips64r2 -mabi=64 -mbig-endian -msoft-float -fuse-ld=lld -no-pie"
+        ;;
     *)
         echo "astiautils: unknown ASTIA_ARCH '$arch'" >&2
         exit 1
